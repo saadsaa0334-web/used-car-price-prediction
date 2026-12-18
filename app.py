@@ -3,16 +3,23 @@ import os
 import streamlit as st
 import pandas as pd
 import joblib
-import gdown
+import requests
 
 # Google Drive model details
 MODEL_FILE = "model.pkl"
 FILE_ID = "1gW2mXU9kugzjpb9jVcv738i0NvJBfURm"
 
-# Download model if it does not exist
+
 if not os.path.exists(MODEL_FILE):
-    url = f"https://drive.google.com/uc?id={FILE_ID}"
-    gdown.download(url, MODEL_FILE, quiet=False)
+    url = f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download&confirm=t"
+
+    response = requests.get(url, stream=True, timeout=180)
+    response.raise_for_status()
+
+    with open(MODEL_FILE, "wb") as f:
+        for chunk in response.iter_content(chunk_size=1024 * 1024):
+            if chunk:
+                f.write(chunk)
 
 # Load saved model and metadata
 model = joblib.load(MODEL_FILE)
